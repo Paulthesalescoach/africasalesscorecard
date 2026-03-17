@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paulful Sales Scorecard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #07091a;
+      --card: #0f1228;
+      --card2: #151933;
+      --gold: #FFB800;
+      --gold-light: #ffd055;
+      --gold-dim: rgba(255,184,0,0.15);
+      --white: #ffffff;
+      --muted: #8892b0;
+      --border: rgba(255,184,0,0.2);
+      --green: #00e5a0;
+      --red: #ff4d6a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── BACKGROUND GLOW ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 600px;
+      background: radial-gradient(ellipse at center, rgba(255,184,0,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── WRAPPER ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* ── LOGO BAR ── */
+    .logo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 0 0;
+      gap: 10px;
+    }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--gold), #ff8c00);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 20px rgba(255,184,0,0.4);
+    }
+    .logo-text {
+      font-size: 18px; font-weight: 800;
+      background: linear-gradient(135deg, var(--gold), #fff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap {
+      margin: 28px 0 0;
+      display: none;
+    }
+    .progress-wrap.visible { display: block; }
+    .progress-meta {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      width: 100%; height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── STEP SCREEN ── */
+    .step {
+      display: none;
+      animation: fadeUp 0.4s ease;
+    }
+    .step.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── WELCOME CARD ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      margin-top: 24px;
+    }
+
+    .welcome-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 5px 14px;
+      font-size: 12px; font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 6vw, 42px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    h1 span { color: var(--gold); }
+
+    .subtitle {
+      font-size: 15px; line-height: 1.65;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .stats-row {
+      display: flex; gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    .stat-chip {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+      flex: 1; min-width: 120px;
+    }
+    .stat-chip strong { color: var(--white); font-size: 15px; display: block; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 15px 32px;
+      border-radius: 12px;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      text-decoration: none;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #ff9500);
+      color: #000;
+      box-shadow: 0 6px 30px rgba(255,184,0,0.4);
+      width: 100%;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(255,184,0,0.5); }
+    .btn-gold:active { transform: translateY(0); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px; padding: 12px 24px;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    .btn-green {
+      background: linear-gradient(135deg, #00e5a0, #00c87a);
+      color: #000;
+      box-shadow: 0 6px 30px rgba(0,229,160,0.35);
+      width: 100%;
+    }
+    .btn-green:hover { transform: translateY(-2px); }
+
+    /* ── QUESTION CARD ── */
+    .q-number {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      color: var(--gold); text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .q-text {
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .q-desc {
+      font-size: 14px; color: var(--muted); margin-bottom: 32px;
+    }
+
+    /* ── SLIDER ── */
+    .slider-section { margin-bottom: 28px; }
+
+    .slider-value-display {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .score-bubble {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #ff9500);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: 900;
+      color: #000;
+      margin: 0 auto 8px;
+      box-shadow: 0 6px 30px rgba(255,184,0,0.4);
+      transition: all 0.15s;
+    }
+    .score-label {
+      font-size: 12px; color: var(--muted);
+      font-weight: 500;
+    }
+
+    .slider-labels {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%; height: 8px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.1);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #ff9500);
+      box-shadow: 0 4px 16px rgba(255,184,0,0.5);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    input[type="range"]::-moz-range-thumb {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #ff9500);
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Score gradient track via JS */
+    .slider-track-wrap { position: relative; }
+
+    /* ── EMOJI SCALE ── */
+    .emoji-scale {
+      display: flex; justify-content: space-between;
+      margin-top: 14px;
+    }
+    .emoji-scale span {
+      font-size: 20px;
+      opacity: 0.3;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .emoji-scale span.active { opacity: 1; transform: scale(1.3); }
+
+    /* ── AI TOOLS CHECKBOXES ── */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .tool-chip {
+      background: var(--card2);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 500;
+      user-select: none;
+    }
+    .tool-chip input { display: none; }
+    .tool-chip:hover { border-color: var(--gold); }
+    .tool-chip.selected {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .tool-chip-icon { font-size: 18px; }
+
+    /* ── EMAIL FORM ── */
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block;
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--card2);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus { border-color: var(--gold); }
+    .form-input::placeholder { color: var(--muted); }
+
+    .privacy-note {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--muted);
+      margin: 16px 0 24px;
+    }
+
+    /* ── RESULTS ── */
+    .results-header {
+      text-align: center;
+      padding: 8px 0 28px;
+    }
+    .big-score-ring {
+      position: relative;
+      width: 160px; height: 160px;
+      margin: 0 auto 16px;
+    }
+    .big-score-ring svg {
+      transform: rotate(-90deg);
+      width: 100%; height: 100%;
+    }
+    .big-score-ring .ring-bg { fill: none; stroke: rgba(255,255,255,0.07); stroke-width: 10; }
+    .big-score-ring .ring-fill {
+      fill: none;
+      stroke: url(#goldGrad);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 1.5s ease;
+    }
+    .big-score-center {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      text-align: center;
+    }
+    .big-score-num {
+      font-size: 44px; font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+    .big-score-den { font-size: 14px; color: var(--muted); margin-top: 2px; }
+
+    .result-tier {
+      font-size: 22px; font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .result-tagline { font-size: 14px; color: var(--muted); }
+
+    /* CATEGORY BARS */
+    .category-list { margin-bottom: 6px; }
+    .cat-row {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .cat-emoji { font-size: 22px; flex-shrink: 0; }
+    .cat-info { flex: 1; }
+    .cat-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .cat-bar-track {
+      height: 8px; border-radius: 99px;
+      background: rgba(255,255,255,0.07);
+      overflow: hidden;
+    }
+    .cat-bar-fill {
+      height: 100%; border-radius: 99px;
+      transition: width 1.2s ease;
+      width: 0%;
+    }
+    .cat-score { font-size: 13px; font-weight: 700; color: var(--gold); flex-shrink: 0; }
+
+    /* SECTION TITLES */
+    .section-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 14px; margin-top: 28px;
+    }
+
+    /* RESOURCE BOX */
+    .resource-box {
+      background: linear-gradient(135deg, rgba(255,184,0,0.08), rgba(255,149,0,0.05));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 10px;
+    }
+    .resource-box h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .resource-box p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+    .resource-price {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-size: 13px; font-weight: 700; color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .btn-resource {
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(135deg, var(--gold), #ff9500);
+      color: #000; font-weight: 700;
+      padding: 13px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .btn-resource:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,184,0,0.4); }
+
+    /* QUALIFYING QUESTIONS */
+    .qual-card {
+      background: var(--card2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 10px;
+    }
+    .qual-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; line-height: 1.4; }
+
+    .yn-row { display: flex; gap: 10px; }
+    .yn-btn {
+      flex: 1; padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: transparent;
+      color: var(--white); font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .yn-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .yn-btn.selected-yes { background: rgba(0,229,160,0.15); border-color: var(--green); color: var(--green); }
+    .yn-btn.selected-no { background: rgba(255,77,106,0.12); border-color: var(--red); color: var(--red); }
+
+    /* BOOKING SECTION */
+    .booking-section { display: none; }
+    .booking-box {
+      background: linear-gradient(135deg, rgba(0,229,160,0.08), rgba(0,200,122,0.05));
+      border: 1px solid rgba(0,229,160,0.25);
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .booking-box .icon { font-size: 40px; margin-bottom: 12px; }
+    .booking-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .booking-box p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+
+    /* NOT QUALIFIED */
+    .not-qualified-box {
+      display: none;
+      background: var(--card2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .not-qualified-box p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* DIVIDER */
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin: 28px 0;
+    }
+
+    /* NAV BUTTONS */
+    .nav-row {
+      display: flex; gap: 10px; margin-top: 24px;
+    }
+    .nav-row .btn-outline { flex: 0 0 auto; }
+    .nav-row .btn-gold { flex: 1; }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      font-size: 12px; color: rgba(136,146,176,0.5);
+      margin-top: 40px;
+    }
+    .footer a { color: rgba(255,184,0,0.5); text-decoration: none; }
+
+    /* MOBILE */
+    @media (max-width: 480px) {
+      .card { padding: 24px 20px; }
+      .stats-row { gap: 8px; }
+      .stat-chip { min-width: 0; }
+      .tools-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- LOGO BAR -->
+  <div class="logo-bar">
+    <div class="logo-icon">🏆</div>
+    <div class="logo-text">Paulful Sales Scorecard</div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-meta">
+      <span id="progressLabel">Question 1 of 6</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 0: WELCOME -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="step active" id="step-0">
+    <div class="card">
+      <div class="welcome-badge">⚡ Free Sales Assessment</div>
+      <h1>How Strong Is Your <span>Sales Game</span>?</h1>
+      <p class="subtitle">
+        Take this 2-minute scorecard to discover your biggest gaps in leads, conversion, AI tools, and mindset — then get a personalised action plan to level up.
+      </p>
+      <div class="stats-row">
+        <div class="stat-chip">
+          <span>⏱</span>
+          <div><strong>2 mins</strong> to complete</div>
+        </div>
+        <div class="stat-chip">
+          <span>📊</span>
+          <div><strong>Instant</strong> results & score</div>
+        </div>
+        <div class="stat-chip">
+          <span>🎯</span>
+          <div><strong>Free</strong> personalised plan</div>
+        </div>
+      </div>
+      <button class="btn btn-gold" onclick="startQuiz()">
+        Start My Free Assessment →
+      </button>
+      <p style="text-align:center; font-size:12px; color:var(--muted); margin-top:14px;">
+        🔒 100% free. No spam. Ever.
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 1: LEAD GENERATION -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="step" id="step-1">
+    <div class="card">
+      <div class="q-number">Question 1 of 6</div>
+      <div class="q-text">How good are you at generating leads consistently?</div>
+      <div class="q-desc">Think about how consistently you attract new potential customers every week.</div>
+
+      <div class="slider-section">
+        <div class="slider-value-display">
+          <div class="score-bubble" id="bubble-1">5</div>
+          <div class="score-label" id="label-1">Developing</div>
+        </div>
+        <div class="slider-labels">
+          <span>1 — Beginner</span>
+          <span>10 — Expert</span>
+        </div>
+        <div class="slider-track-wrap">
+          <input type="range" min="1" max="10" value="5" id="slider-1"
+            oninput="updateSlider(1, this.value)" />
+        </div>
+        <div class="emoji-scale" id="emoji-1">
+          <span>😟</span><span>😕</span><span>😐</span><span>🙂</span><span>😊</span>
+          <span>😎</span><span>🔥</span><span>💪</span><span>🚀</span><span>👑</span>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-outline" onclick="goStep(0)">← Back</button>
+        <button class="btn btn-gold" onclick="goStep(2)">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 2: LEAD CONVERSION -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="step" id="step-2">
+    <div class="card">
+      <div class="q-number">Question 2 of 6</div>
+      <div class="q-text">How good are you at converting leads into paying customers?</div>
+      <div class="q-desc">Rate your ability to turn prospects into actual sales, from the first conversation to closed deal.</div>
+
+      <div class="slider-section">
+        <div class="slider-value-display">
+          <div class="score-bubble" id="bubble-2">5</div>
+          <div class="score-label" id="label-2">Developing</div>
+        </div>
+        <div class="slider-labels">
+          <span>1 — Beginner</span>
+          <span>10 — Expert</span>
+        </div>
+        <div class="slider-track-wrap">
+          <input type="range" min="1" max="10" value="5" id="slider-2"
+            oninput="updateSlider(2, this.value)" />
+        </div>
+        <div class="emoji-scale" id="emoji-2">
+          <span>😟</span><span>😕</span><span>😐</span><span>🙂</span><span>😊</span>
+          <span>😎</span><span>🔥</span><span>💪</span><span>🚀</span><span>👑</span>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-outline" onclick="goStep(1)">← Back</button>
+        <button class="btn btn-gold" onclick="goStep(3)">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 3: AI TOOLS USAGE -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="step" id="step-3">
+    <div class="card">
+      <div class="q-number">Question 3 of 6</div>
+      <div class="q-text">How well do you use AI tools to grow your business?</div>
+      <div class="q-desc">Rate your ability to use AI for prompting, creating content, building products, and automating tasks.</div>
+
+      <div class="slider-section">
+        <div class="slider-value-display">
+          <div class="score-bubble" id="bubble-3">5</div>
+          <div class="score-label" id="label-3">Developing</div>
+        </div>
+        <div class="slider-labels">
+          <span>1 — Never used</span>
+          <span>10 — AI-Powered</span>
+        </div>
+        <div class="slider-track-wrap">
+          <input type="range" min="1" max="10" value="5" id="slider-3"
+            oninput="updateSlider(3, this.value)" />
+        </div>
+        <div class="emoji-scale" id="emoji-3">
+          <span>😟</span><span>😕</span><span>😐</span><span>🙂</span><span>😊</span>
+          <span>😎</span><span>🔥</span><span>💪</span><span>🚀</span><span>👑</span>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:0; margin-bottom:12px;">Which AI tools do you use? (select all that apply)</div>
+      <div class="tools-grid" id="toolsGrid">
+        <label class="tool-chip" onclick="toggleTool(this)">
+          <input type="checkbox" value="ChatGPT">
+          <span class="tool-chip-icon">🤖</span> ChatGPT
+        </label>
+        <label class="tool-chip" onclick="toggleTool(this)">
+          <input type="checkbox" value="Claude">
+          <span class="tool-chip-icon">⚡</span> Claude
+        </label>
+        <label class="tool-chip" onclick="toggleTool(this)">
+          <input type="checkbox" value="Gemini">
+          <span class="tool-chip-icon">💫</span> Gemini
+        </label>
+        <label class="tool-chip" onclick="toggleTool(this)">
+          <input type="checkbox" value="Canva AI">
+          <span class="tool-chip-icon">🎨</span> Canva AI
+        </label>
+        <label class="tool-chip" onclick="toggleTool(this)">
+          <input type="checkbox" value="Midjourney">
+          <span class="tool-chip-icon">🖼️</span> Midjourney
+        </label>
+        <label class="tool-chip" onclick="toggleTool(this)">
+          <input type="checkbox" value="None yet">
+          <span class="tool-chip-icon">🙈</span> None yet
+        </label>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-outline" onclick="goStep(2)">← Back</button>
+        <button class="btn btn-gold" onclick="goStep(4)">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 4: CONSISTENCY MINDSET -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="step" id="step-4">
+    <div class="card">
+      <div class="q-number">Question 4 of 6</div>
+      <div class="q-text">How strong is your mindset for consistency and daily execution?</div>
+      <div class="q-desc">Rate your ability to show up daily, stay disciplined, and take consistent action in your business — even when motivation is low.</div>
+
+      <div class="slider-section">
+        <div class="slider-value-display">
+          <div class="score-bubble" id="bubble-4">5</div>
+          <div class="score-label" id="label-4">Developing</div>
+        </div>
+        <div class="slider-labels">
+          <span>1 — Inconsistent</span>
+          <span>10 — Unstoppable</span>
+        </div>
+        <div class="slider-track-wrap">
+          <input type="range" min="1" max="10" value="5" id="slider-4"
+            oninput="updateSlider(4, this.value)" />
+        </div>
+        <div class="emoji-scale" id="emoji-4">
+          <span>😟</span><span>😕</span><span>😐</span><span>🙂</span><span>😊</span>
+          <span>😎</span><span>🔥</span><span>💪</span><span>🚀</span><span>👑</span>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-outline" onclick="goStep(3)">← Back</button>
+        <button class="btn btn-gold" onclick="goStep(5)">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 5: OVERALL SALES CONFIDENCE -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="step" id="step-5">
+    <div class="card">
+      <div class="q-number">Question 5 of 6 — Bonus</div>
+      <div class="q-text">How confident are you in your overall sales process from start to close?</div>
+      <div class="q-desc">Rate your end-to-end ability — from reaching out to prospects all the way to confidently asking for the sale.</div>
+
+      <div class="slider-section">
+        <div class="slider-value-display">
+          <div class="score-bubble" id="bubble-5">5</div>
+          <div class="score-label" id="label-5">Developing</div>
+        </div>
+        <div class="slider-labels">
+          <span>1 — Not confident</span>
+          <span>10 — Fully confident</span>
+        </div>
+        <div class="slider-track-wrap">
+          <input type="range" min="1" max="10" value="5" id="slider-5"
+            oninput="updateSlider(5, this.value)" />
+        </div>
+        <div class="emoji-scale" id="emoji-5">
+          <span>😟</span><span>😕</span><span>😐</span><span>🙂</span><span>😊</span>
+          <span>😎</span><span>🔥</span><span>💪</span><span>🚀</span><span>👑</span>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-outline" onclick="goStep(4)">← Back</button>
+        <button class="btn btn-gold" onclick="goStep(6)">See My Score →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 6: EMAIL CAPTURE -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="step" id="step-6">
+    <div class="card">
+      <div class="welcome-badge">🎯 Almost Done!</div>
+      <h1 style="font-size:clamp(22px,5vw,32px)">You're One Step Away From Your <span>Results</span></h1>
+      <p class="subtitle" style="margin-bottom:24px;">
+        Enter your details below to reveal your Paulful Sales Score and get your personalised action plan.
+      </p>
+
+      <div class="form-group">
+        <label class="form-label">Your First Name</label>
+        <input type="text" class="form-input" id="inputName" placeholder="e.g. Sarah" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Email Address</label>
+        <input type="email" class="form-input" id="inputEmail" placeholder="e.g. sarah@example.com" />
+      </div>
+
+      <div class="privacy-note">
+        🔒 Your details are safe. No spam. Unsubscribe any time.
+      </div>
+
+      <button class="btn btn-gold" onclick="showResults()">
+        Reveal My Sales Score 🏆
+      </button>
+
+      <div class="nav-row" style="margin-top:12px; justify-content:center;">
+        <button class="btn btn-outline" onclick="goStep(5)">← Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 7: RESULTS -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="step" id="step-7">
+    <div class="card">
+
+      <!-- Score Ring -->
+      <div class="results-header">
+        <div class="welcome-badge" id="resultBadge">🏆 Your Results</div>
+        <div id="resultGreeting" style="font-size:15px; color:var(--muted); margin-bottom:16px;"></div>
+        <div class="big-score-ring">
+          <svg viewBox="0 0 160 160">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#FFB800"/>
+                <stop offset="100%" style="stop-color:#ff9500"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="80" cy="80" r="70"/>
+            <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="70"/>
+          </svg>
+          <div class="big-score-center">
+            <div class="big-score-num" id="bigScoreNum">0</div>
+            <div class="big-score-den">out of 50</div>
+          </div>
+        </div>
+        <div class="result-tier" id="resultTier"></div>
+        <div class="result-tagline" id="resultTagline"></div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Category Breakdown -->
+      <div class="section-title">📊 Your Score Breakdown</div>
+      <div class="category-list" id="categoryList"></div>
+
+      <hr class="divider" />
+
+      <!-- Resources -->
+      <div class="section-title">📚 Level Up Your Weak Areas</div>
+      <div class="resource-box">
+        <h3>Paul Foh's Sales Resource Vault</h3>
+        <p>
+          Access Paul's complete library of <strong>past webinars</strong> and <strong>sales books</strong> — everything you need to fix the areas where you scored low and become a top-performing salesperson.
+        </p>
+        <div class="resource-price">💰 Only $10</div>
+        <a href="https://selar.com/paulfohbookpromo" target="_blank" class="btn-resource">
+          <span>🚀 Get Instant Access Now</span>
+          <span>→</span>
+        </a>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Qualifying Questions -->
+      <div class="section-title">🎯 Could You Qualify For A Free Strategy Call?</div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:20px; line-height:1.6;">
+        Answer 3 quick questions to see if you qualify for a free 15-minute consultation with Paul.
+      </p>
+
+      <!-- Q1 -->
+      <div class="qual-card" id="qual1">
+        <h3>1. Do you own your own business?</h3>
+        <div class="yn-row">
+          <button class="yn-btn" id="q1yes" onclick="answerQual(1,'yes')">✅ Yes, I do</button>
+          <button class="yn-btn" id="q1no" onclick="answerQual(1,'no')">❌ No, not yet</button>
+        </div>
+      </div>
+
+      <!-- Q2 (shown if Q1 = Yes) -->
+      <div class="qual-card" id="qual2" style="display:none;">
+        <h3>2. Do you have 5 or more salespeople working in your business?</h3>
+        <div class="yn-row">
+          <button class="yn-btn" id="q2yes" onclick="answerQual(2,'yes')">✅ Yes, I do</button>
+          <button class="yn-btn" id="q2no" onclick="answerQual(2,'no')">❌ No, fewer than 5</button>
+        </div>
+      </div>
+
+      <!-- Q3 (shown if Q1 = Yes, Q2 = No → solo/small) -->
+      <div class="qual-card" id="qual3" style="display:none;">
+        <h3>3. As a solo entrepreneur, do you make over $5,000 every month?</h3>
+        <div class="yn-row">
+          <button class="yn-btn" id="q3yes" onclick="answerQual(3,'yes')">✅ Yes, I do</button>
+          <button class="yn-btn" id="q3no" onclick="answerQual(3,'no')">❌ Not yet</button>
+        </div>
+      </div>
+
+      <!-- BOOKING CTA -->
+      <div class="booking-section" id="bookingSection">
+        <hr class="divider" />
+        <div class="booking-box">
+          <div class="icon">🎉</div>
+          <h3>Congratulations — You Qualify!</h3>
+          <p>
+            Based on your answers, you're exactly who Paul works with. Book your <strong>free 15-minute strategy call</strong> with Paul Foh now — spaces are very limited.
+          </p>
+          <a href="https://calendar.app.google/yhg7X2zzaZe7NVPu8" target="_blank" class="btn btn-green" style="display:flex;">
+            📅 Book My Free 15-Min Call With Paul →
+          </a>
+          <p style="font-size:11px; color:var(--muted); margin-top:12px;">
+            No pressure. No sales pitch. Just a focused 15 minutes to help you win.
+          </p>
+        </div>
+      </div>
+
+      <!-- NOT QUALIFIED -->
+      <div class="not-qualified-box" id="notQualifiedBox">
+        <hr class="divider" />
+        <p>
+          💡 You're on the right track! Start with Paul's <strong>Sales Resource Vault</strong> above ($10) to build a strong foundation — and come back when you're ready to scale.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Restart -->
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn btn-outline" onclick="restartQuiz()">↩ Retake the Assessment</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p>© 2025 Paul Foh · Paulful Sales Scorecard · <a href="https://selar.com/paulfohbookpromo" target="_blank">Sales Resources</a></p>
+  </div>
+
+</div>
+
+<script>
+  // ── STATE ──
+  const scores = {1: 5, 2: 5, 3: 5, 4: 5, 5: 5};
+  let currentStep = 0;
+  const totalQuestions = 6;
+
+  const labels = ['', '', '', '', '', ''];
+  const scoreLabels = {
+    1: 'Beginner',
+    2: 'Needs Work',
+    3: 'Developing',
+    4: 'Developing',
+    5: 'Solid',
+    6: 'Getting Good',
+    7: 'Proficient',
+    8: 'Strong',
+    9: 'Expert',
+    10: 'Master'
+  };
+
+  // ── SLIDER UPDATE ──
+  function updateSlider(qNum, val) {
+    val = parseInt(val);
+    scores[qNum] = val;
+
+    const bubble = document.getElementById('bubble-' + qNum);
+    const labelEl = document.getElementById('label-' + qNum);
+    const slider = document.getElementById('slider-' + qNum);
+    const emojiRow = document.getElementById('emoji-' + qNum);
+
+    bubble.textContent = val;
+    labelEl.textContent = scoreLabels[val];
+
+    // Colour bubble by score
+    const pct = (val - 1) / 9;
+    const r = Math.round(255 * (1 - pct * 0.3));
+    const g = Math.round(184 * pct + 100 * (1 - pct));
+    const b = 0;
+    bubble.style.background = `linear-gradient(135deg, rgb(${r},${g},${b}), rgb(${Math.round(r*0.85)},${Math.round(g*0.7)},0))`;
+
+    // Update slider track colour
+    const fillPct = ((val - 1) / 9) * 100;
+    slider.style.background = `linear-gradient(to right, #FFB800 0%, #FFB800 ${fillPct}%, rgba(255,255,255,0.1) ${fillPct}%, rgba(255,255,255,0.1) 100%)`;
+
+    // Highlight emoji
+    const emojis = emojiRow.querySelectorAll('span');
+    emojis.forEach((e, i) => {
+      e.classList.toggle('active', i === val - 1);
+    });
+  }
+
+  // ── STEP NAVIGATION ──
+  function goStep(n) {
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    currentStep = n;
+    document.getElementById('step-' + n).classList.add('active');
+
+    // Progress
+    const progressWrap = document.getElementById('progressWrap');
+    if (n === 0 || n === 7) {
+      progressWrap.classList.remove('visible');
+    } else {
+      progressWrap.classList.add('visible');
+      const qNum = n <= 5 ? n : 6;
+      const pct = Math.round(((n) / (totalQuestions)) * 100);
+      document.getElementById('progressLabel').textContent = n <= 5
+        ? 'Question ' + n + ' of 5'
+        : n === 6 ? 'Almost done!' : 'Complete!';
+      document.getElementById('progressPct').textContent = pct + '%';
+      document.getElementById('progressFill').style.width = pct + '%';
+    }
+
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function startQuiz() {
+    goStep(1);
+    // Init all sliders
+    for (let i = 1; i <= 5; i++) {
+      updateSlider(i, scores[i]);
+    }
+  }
+
+  // ── TOOL TOGGLE ──
+  function toggleTool(el) {
+    el.classList.toggle('selected');
+    const cb = el.querySelector('input');
+    cb.checked = !cb.checked;
+  }
+
+  // ── RESULTS ──
+  function showResults() {
+    const name = document.getElementById('inputName').value.trim() || 'Friend';
+    const email = document.getElementById('inputEmail').value.trim();
+
+    if (!email || !email.includes('@')) {
+      document.getElementById('inputEmail').style.borderColor = 'var(--red)';
+      document.getElementById('inputEmail').focus();
+      return;
+    }
+
+    goStep(7);
+    renderResults(name);
+  }
+
+  function renderResults(name) {
+    const total = scores[1] + scores[2] + scores[3] + scores[4] + scores[5];
+    const pct = ((total - 5) / 45) * 100;
+
+    // Tier
+    let tier, tagline, emoji;
+    if (total <= 20) {
+      tier = 'Sales Rookie 🌱';
+      tagline = 'You have huge room to grow — and that\'s exciting! The right resources will transform your results.';
+      emoji = '🌱';
+    } else if (total <= 30) {
+      tier = 'Sales Builder 📈';
+      tagline = 'You\'re making progress! A few targeted upgrades will take you to the next level fast.';
+      emoji = '📈';
+    } else if (total <= 40) {
+      tier = 'Sales Pro 🚀';
+      tagline = 'You\'re performing well! Fine-tuning your gaps will unlock serious growth.';
+      emoji = '🚀';
+    } else {
+      tier = 'Sales Master 👑';
+      tagline = 'You\'re operating at a high level! Now it\'s time to scale and systematise.';
+      emoji = '👑';
+    }
+
+    // Populate
+    document.getElementById('resultBadge').textContent = emoji + ' Your Sales Score';
+    document.getElementById('resultGreeting').textContent = 'Hey ' + name + '! Here are your results:';
+    document.getElementById('bigScoreNum').textContent = total;
+    document.getElementById('resultTier').textContent = tier;
+    document.getElementById('resultTagline').textContent = tagline;
+
+    // Animate ring
+    setTimeout(() => {
+      const circumference = 2 * Math.PI * 70;
+      const offset = circumference - (pct / 100) * circumference;
+      document.getElementById('ringFill').style.strokeDashoffset = offset;
+    }, 200);
+
+    // Animate number
+    animateNumber('bigScoreNum', 0, total, 1200);
+
+    // Categories
+    const cats = [
+      { emoji: '🎯', name: 'Lead Generation',       score: scores[1] },
+      { emoji: '💰', name: 'Lead Conversion',        score: scores[2] },
+      { emoji: '🤖', name: 'AI Tools Usage',         score: scores[3] },
+      { emoji: '🧠', name: 'Consistency & Mindset',  score: scores[4] },
+      { emoji: '🏆', name: 'Sales Confidence',       score: scores[5] },
+    ];
+
+    const catContainer = document.getElementById('categoryList');
+    catContainer.innerHTML = '';
+    cats.forEach((c, i) => {
+      const barPct = ((c.score - 1) / 9) * 100;
+      const barColor = c.score <= 3 ? '#ff4d6a' : c.score <= 6 ? '#FFB800' : '#00e5a0';
+      const row = document.createElement('div');
+      row.className = 'cat-row';
+      row.innerHTML = `
+        <span class="cat-emoji">${c.emoji}</span>
+        <div class="cat-info">
+          <div class="cat-name">${c.name}</div>
+          <div class="cat-bar-track">
+            <div class="cat-bar-fill" id="bar-${i}" style="background:${barColor}; width:0%"></div>
+          </div>
+        </div>
+        <div class="cat-score">${c.score}/10</div>
+      `;
+      catContainer.appendChild(row);
+      setTimeout(() => {
+        document.getElementById('bar-' + i).style.width = barPct + '%';
+      }, 300 + i * 120);
+    });
+  }
+
+  function animateNumber(id, from, to, duration) {
+    const el = document.getElementById(id);
+    const start = Date.now();
+    const tick = () => {
+      const elapsed = Date.now() - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(from + (to - from) * eased);
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // ── QUALIFYING QUESTIONS ──
+  const qualAnswers = {};
+
+  function answerQual(q, answer) {
+    qualAnswers[q] = answer;
+
+    // Style the button
+    const yesBtn = document.getElementById('q' + q + 'yes');
+    const noBtn  = document.getElementById('q' + q + 'no');
+    yesBtn.className = 'yn-btn' + (answer === 'yes' ? ' selected-yes' : '');
+    noBtn.className  = 'yn-btn' + (answer === 'no'  ? ' selected-no'  : '');
+
+    // Logic
+    if (q === 1) {
+      if (answer === 'yes') {
+        document.getElementById('qual2').style.display = 'block';
+        document.getElementById('qual3').style.display = 'none';
+        hideOutcome();
+      } else {
+        // Does not own business → not qualified
+        document.getElementById('qual2').style.display = 'none';
+        document.getElementById('qual3').style.display = 'none';
+        showNotQualified();
+      }
+    } else if (q === 2) {
+      if (answer === 'yes') {
+        // Has 5+ salespeople → qualified!
+        showBooking();
+      } else {
+        // Solo or small team → show Q3
+        document.getElementById('qual3').style.display = 'block';
+        hideOutcome();
+      }
+    } else if (q === 3) {
+      if (answer === 'yes') {
+        showBooking();
+      } else {
+        showNotQualified();
+      }
+    }
+
+    setTimeout(() => {
+      const section = document.getElementById(q === 3 ? 'bookingSection' : 'qual' + (q + 1 <= 3 && qualAnswers[q] === 'yes' ? q + 1 : q));
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 200);
+  }
+
+  function hideOutcome() {
+    document.getElementById('bookingSection').style.display = 'none';
+    document.getElementById('notQualifiedBox').style.display = 'none';
+  }
+
+  function showBooking() {
+    document.getElementById('bookingSection').style.display = 'block';
+    document.getElementById('notQualifiedBox').style.display = 'none';
+    setTimeout(() => {
+      document.getElementById('bookingSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 200);
+  }
+
+  function showNotQualified() {
+    document.getElementById('bookingSection').style.display = 'none';
+    document.getElementById('notQualifiedBox').style.display = 'block';
+  }
+
+  // ── RESTART ──
+  function restartQuiz() {
+    // Reset scores
+    for (let i = 1; i <= 5; i++) scores[i] = 5;
+    // Reset inputs
+    document.getElementById('inputName').value = '';
+    document.getElementById('inputEmail').value = '';
+    document.getElementById('inputEmail').style.borderColor = '';
+    // Reset qual
+    Object.keys(qualAnswers).forEach(k => delete qualAnswers[k]);
+    document.getElementById('qual2').style.display = 'none';
+    document.getElementById('qual3').style.display = 'none';
+    document.getElementById('bookingSection').style.display = 'none';
+    document.getElementById('notQualifiedBox').style.display = 'none';
+    // Reset ring
+    document.getElementById('ringFill').style.strokeDashoffset = '440';
+    goStep(0);
+  }
+
+  // ── INIT SLIDER FILLS ON PAGE LOAD ──
+  window.addEventListener('DOMContentLoaded', () => {
+    for (let i = 1; i <= 5; i++) {
+      const slider = document.getElementById('slider-' + i);
+      if (slider) {
+        const fillPct = ((scores[i] - 1) / 9) * 100;
+        slider.style.background = `linear-gradient(to right, #FFB800 0%, #FFB800 ${fillPct}%, rgba(255,255,255,0.1) ${fillPct}%, rgba(255,255,255,0.1) 100%)`;
+        const emojis = document.getElementById('emoji-' + i).querySelectorAll('span');
+        emojis.forEach((e, j) => {
+          e.classList.toggle('active', j === scores[i] - 1);
+        });
+      }
+    }
+  });
+</script>
+</body>
+</html>
